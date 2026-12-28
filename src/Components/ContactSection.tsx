@@ -18,49 +18,60 @@ const ContactSection = () => {
     const social = socialRef.current;
     const inputs = form?.querySelectorAll('input, textarea');
     const submitBtn = form?.querySelector('.submit-btn');
+    let tl: gsap.core.Timeline | undefined;
 
-    if (section && form && social && inputs && submitBtn) {
-      // Set initial states
-      gsap.set([form, social], {
-        opacity: 0,
-        y: 50,
-        filter: "blur(10px)"
-      });
-      gsap.set(inputs, { opacity: 0, x: -30 });
-      gsap.set(submitBtn, { opacity: 0, scale: 0.8 });
+    const ctx = gsap.context(() => {
+      if (section && form && social && inputs && submitBtn) {
+        gsap.set([form, social], {
+          opacity: 0,
+          y: 40
+        });
+        gsap.set(inputs, { opacity: 0, x: -20 });
+        gsap.set(submitBtn, { opacity: 0, scale: 0.9 });
 
-      // Create timeline with ScrollTrigger
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: "top 80%",
-          end: "bottom 20%",
-          toggleActions: "play none none reverse"
-        }
-      });
+        tl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: "top 90%",
+            toggleActions: "play none none none"
+          }
+        });
 
-      tl.to([form, social], {
-        opacity: 1,
-        y: 0,
-        filter: "blur(0px)",
-        duration: 1,
-        stagger: 0.2,
-        ease: "power2.out"
-      })
-      .to(inputs, {
-        opacity: 1,
-        x: 0,
-        duration: 0.5,
-        stagger: 0.1,
-        ease: "power2.out"
-      }, "-=0.5")
-      .to(submitBtn, {
-        opacity: 1,
-        scale: 1,
-        duration: 0.5,
-        ease: "back.out(1.7)"
-      }, "-=0.3");
-    }
+        tl.to([form, social], {
+          opacity: 1,
+          y: 0,
+          duration: 0.7,
+          stagger: 0.15,
+          ease: "power2.out"
+        })
+        .to(inputs, {
+          opacity: 1,
+          x: 0,
+          duration: 0.4,
+          stagger: 0.08,
+          ease: "power2.out"
+        }, "-=0.4")
+        .to(submitBtn, {
+          opacity: 1,
+          scale: 1,
+          duration: 0.4,
+          ease: "back.out(1.7)"
+        }, "-=0.2");
+      }
+    }, sectionRef);
+
+    const handleNavigate = (e: Event) => {
+      const detail = (e as CustomEvent<{ sectionId: string }>).detail;
+      if (detail?.sectionId === 'contact') {
+        tl?.play();
+      }
+    };
+    window.addEventListener('section-navigate', handleNavigate);
+
+    return () => {
+      window.removeEventListener('section-navigate', handleNavigate);
+      ctx.revert();
+    };
   }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
