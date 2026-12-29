@@ -1,7 +1,7 @@
+
 import React, { useState, useEffect } from 'react';
 import { gsap } from 'gsap';
 import { List, X } from 'phosphor-react';
-import { scrollToSection } from '@/lib/utils';
 
 const Navigation: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -9,73 +9,66 @@ const Navigation: React.FC = () => {
 
   useEffect(() => {
     const handleScroll = () => {
-      const nextScrolled = window.scrollY > 100;
-      setScrolled((prev) => (prev === nextScrolled ? prev : nextScrolled));
+      setScrolled(window.scrollY > 100);
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      gsap.fromTo('.nav-container',
-        { y: -100, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.8, delay: 0.2, ease: 'power2.out' }
-      );
-    });
-    return () => ctx.revert();
+    // Animate nav on mount
+    gsap.fromTo('.nav-container',
+      { y: -100, opacity: 0 },
+      { y: 0, opacity: 1, duration: 1, delay: 0.5, ease: 'power2.out' }
+    );
   }, []);
 
-  const closeMobileMenu = () => {
-    setIsOpen(false);
-    gsap.to('.mobile-menu', {
-      x: '100%',
-      duration: 0.4,
-      ease: 'power2.out'
-    });
-  };
-
   const toggleMenu = () => {
+    setIsOpen(!isOpen);
+
     if (!isOpen) {
-      setIsOpen(true);
       gsap.to('.mobile-menu', {
         x: '0%',
-        duration: 0.4,
+        duration: 0.5,
         ease: 'power2.out'
       });
       gsap.fromTo('.mobile-menu-item',
         { x: 50, opacity: 0 },
-        { x: 0, opacity: 1, duration: 0.3, stagger: 0.08, delay: 0.15 }
+        { x: 0, opacity: 1, duration: 0.3, stagger: 0.1, delay: 0.2 }
       );
     } else {
-      closeMobileMenu();
+      gsap.to('.mobile-menu', {
+        x: '100%',
+        duration: 0.5,
+        ease: 'power2.out'
+      });
     }
   };
 
-  const handleNavClick = (sectionId: string) => {
-    scrollToSection(sectionId);
-    if (isOpen) {
-      closeMobileMenu();
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
     }
+    setIsOpen(false);
   };
 
   return (
     <>
-      <nav className={`nav-container fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'glass' : ''
+      <nav className={`nav-container fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${scrolled ? 'glass-morphism' : ''
         }`}>
         <div className="container mx-auto px-6 py-4 flex justify-between items-center">
-          <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent"
-          >
+          <div className="text-2xl font-bold bg-gradient-to-r from-purple-400 to-cyan-400 bg-clip-text text-transparent">
             SM
           </div>
 
           {/* Desktop Menu */}
           <div className="hidden md:flex space-x-8">
-            {['Home', 'About', 'Projects', 'Career', 'Contact'].map((item) => (
+            {['Home', 'About', 'Projects', 'Contact'].map((item) => (
               <button
                 key={item}
-                onClick={() => handleNavClick(item.toLowerCase())}
+                onClick={() => scrollToSection(item.toLowerCase())}
                 className="relative text-white/80 hover:text-white transition-colors duration-300 group"
               >
                 {item}
@@ -106,10 +99,10 @@ const Navigation: React.FC = () => {
         </div>
 
         <div className="flex flex-col items-center justify-center h-full space-y-8">
-          {['Home', 'About', 'Projects', 'Career', 'Contact'].map((item, index) => (
+          {['Home', 'About', 'Projects', 'Contact'].map((item, index) => (
             <button
-              key={index}
-              onClick={() => handleNavClick(item.toLowerCase())}
+              key={item}
+              onClick={() => scrollToSection(item.toLowerCase())}
               className="mobile-menu-item text-3xl text-white/80 hover:text-white transition-colors duration-300"
             >
               {item}

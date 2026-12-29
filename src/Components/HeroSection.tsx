@@ -2,7 +2,6 @@
 import { useEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { ArrowRight } from 'phosphor-react';
-import { scrollToSection } from '@/lib/utils';
 
 const HeroSection = () => {
   const heroRef = useRef<HTMLDivElement>(null);
@@ -12,57 +11,57 @@ const HeroSection = () => {
   const splineRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ delay: 0.2 });
+    const tl = gsap.timeline({ delay: 0.5 });
 
-      // Use GPU-composited opacity & transform only (avoid filter: blur on large/iframe layers)
-      gsap.set([headlineRef.current, subtitleRef.current, ctaRef.current], {
-        opacity: 0,
-        y: 40,
+    // Initial setup
+    gsap.set([headlineRef.current, subtitleRef.current, ctaRef.current, splineRef.current], {
+      opacity: 0,
+      y: 50,
+      filter: "blur(10px)"
+    });
+
+    // Animate elements in sequence
+    tl.to(headlineRef.current, {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      duration: 1,
+      ease: "power2.out"
+    })
+    .to(subtitleRef.current, {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      duration: 0.8,
+      ease: "power2.out"
+    }, "-=0.5")
+    .to(ctaRef.current, {
+      opacity: 1,
+      y: 0,
+      filter: "blur(0px)",
+      duration: 0.8,
+      ease: "power2.out"
+    }, "-=0.3")
+    .to(splineRef.current, {
+      opacity: 1,
+      x: 0,
+      filter: "blur(0px)",
+      duration: 1,
+      ease: "power2.out"
+    }, "-=0.8");
+
+    // Floating orbs animation
+    const orbs = heroRef.current?.querySelectorAll('.glow-orb');
+    orbs?.forEach((orb, index) => {
+      gsap.to(orb, {
+        y: -20,
+        duration: 3 + index * 0.5,
+        repeat: -1,
+        yoyo: true,
+        ease: "power1.inOut",
+        delay: index * 0.3
       });
-      gsap.set(splineRef.current, {
-        opacity: 0,
-      });
-
-      tl.to(headlineRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.8,
-        ease: "power2.out"
-      })
-      .to(subtitleRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        ease: "power2.out"
-      }, "-=0.4")
-      .to(ctaRef.current, {
-        opacity: 1,
-        y: 0,
-        duration: 0.7,
-        ease: "power2.out"
-      }, "-=0.3")
-      .to(splineRef.current, {
-        opacity: 0.6,
-        duration: 0.8,
-        ease: "power2.out"
-      }, "-=0.6");
-
-      // Floating orbs animation
-      const orbs = heroRef.current?.querySelectorAll('.glow-orb');
-      orbs?.forEach((orb, index) => {
-        gsap.to(orb, {
-          y: -20,
-          duration: 3 + index * 0.5,
-          repeat: -1,
-          yoyo: true,
-          ease: "power1.inOut",
-          delay: index * 0.3
-        });
-      });
-    }, heroRef);
-
-    return () => ctx.revert();
+    });
   }, []);
 
   const handleCTAHover = (isHovering: boolean) => {
@@ -76,13 +75,12 @@ const HeroSection = () => {
   return (
     <section id="home" ref={heroRef} className="min-h-screen flex items-center justify-center relative overflow-hidden">
       {/* Background Spline 3D */}
-      <div ref={splineRef} className="absolute inset-0 opacity-60 pointer-events-none will-change-transform">
-        <iframe
-          src='https://my.spline.design/worldplanet-IJ278VqLNN1DkHIfjNZbQVi0/'
-          frameBorder='0'
-          width='100%'
+      <div ref={splineRef} className="absolute inset-0 opacity-60">
+        <iframe 
+          src='https://my.spline.design/orb-fpSgIo9vVTsDQkg7xV0kuDlo/' 
+          frameBorder='0' 
+          width='100%' 
           height='100%'
-          title="3D Planet Background"
           className="pointer-events-none"
         />
       </div>
@@ -121,7 +119,7 @@ const HeroSection = () => {
           className="glass-strong px-8 py-4 rounded-full text-lg font-semibold bg-gradient-to-r from-primary to-accent text-white hover:glow-primary transition-all duration-300 inline-flex items-center gap-3"
           onMouseEnter={() => handleCTAHover(true)}
           onMouseLeave={() => handleCTAHover(false)}
-          onClick={() => scrollToSection('contact')}
+          onClick={() => document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })}
         >
           Hire Me
           <ArrowRight size={20} />
