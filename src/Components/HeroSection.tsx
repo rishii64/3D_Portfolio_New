@@ -76,14 +76,12 @@ const HeroSection = () => {
   return (
     <section id="home" ref={heroRef} className="min-h-screen flex items-center justify-center relative overflow-hidden">
       {/* Background Spline 3D */}
-      <div ref={splineRef} className="absolute inset-0 opacity-60 pointer-events-none will-change-transform">
+      <div ref={splineRef} className="absolute inset-0 overflow-hidden opacity-60 pointer-events-none will-change-transform">
         <iframe
           src='https://my.spline.design/worldplanet-IJ278VqLNN1DkHIfjNZbQVi0/'
           frameBorder='0'
-          width='100%'
-          height='100%'
           title="3D Planet Background"
-          className="pointer-events-none"
+          className="w-full h-[calc(100%+65px)] pointer-events-none"
         />
       </div>
 
@@ -105,7 +103,7 @@ const HeroSection = () => {
           </span>
           <br />
           <span className="text-3xl md:text-5xl lg:text-6xl text-muted-foreground font-light">
-            Web Developer
+            Software Developer
           </span>
         </h1>
 

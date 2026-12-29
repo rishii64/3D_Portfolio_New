@@ -69,7 +69,7 @@ const Preloader: React.FC<PreloaderProps> = ({ onComplete }) => {
         <div className="progress-bar"></div>
       </div>
       <div className="mt-8 text-sm text-white/60 tracking-wider">
-        WEB DEVELOPER
+        SOFTWARE DEVELOPER
       </div>
     </div>
   );
